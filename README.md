@@ -1,8 +1,8 @@
 # LeanHardware
 
-[Project website](https://anonymous.4open.science/w/LeanHardware/)
+[Project website](https://hkust-zhiyao.github.io/LeanHardware/)
 
-An anonymous source package containing 329 clarified benchmarks, the two-stage LeanHardware method, and a complete RISC-V CPU case study.
+A source package containing 329 clarified benchmarks, the two-stage LeanHardware method, and a complete RISC-V CPU case study.
 
 ```text
 LeanHardware/
