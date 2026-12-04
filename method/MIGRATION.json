@@ -10703,9 +10703,8 @@
   },
   "added_files": {
     "env.sh": "26f8503acd849b83632c7968ec65e66b332239dc4affdb94973eb44b51ab8b75",
-    ".gitignore": "17759482bf8794fabc643b601f80c41aa6f5845eaca04f5a2bc6b6fa6ac18a1d",
     "requirements.txt": "3625e271a739e36b1cfd0cbaeb4012d8b2443831b12df1bd1d7a47d16fb62cf6",
-    "README.md": "6db2c03112a6be06c41781efc63e85f4251263d8d3ef91c721014491acf3e2a7",
+    "README.md": "9823a42ecca1a65ba15dd6920460afb66bbcbf0cf8366da124eaffc04ebe0531",
     "benchmarks/README.md": "34954c3f8bf3e3873d71e7e99c277ff92de99eeabc1174db2f61f64d7606b513",
     "method/check_package.py": "d7bdce5c4a5ff42c8d91bb00de8890495c981462ff1c67597b76e191de680801",
     "method/README.md": "e208f7e66732c572dc0da28b18db582ce65b204255b9edc4cf8749b3e5c50309",
