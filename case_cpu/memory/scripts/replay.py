@@ -23,13 +23,13 @@ def main():
  stamp=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
  out=ROOT/'evidence/replay'/stamp;out.mkdir(parents=True)
  objects=out/'olean';objects.mkdir()
- env=dict(os.environ,LEAN_PATH=':'.join(map(str,[objects,ROOT/'lean',ROOT.parent/'lean',ROOT.parent/'bridge',REPO/'.lake/build/lib/lean'])))
+ env=dict(os.environ,LEAN_PATH=os.pathsep.join(map(str,[objects,ROOT/'lean',ROOT.parent/'lean',ROOT.parent/'bridge',REPO/'.lake/build/lib/lean'])))
  result=dict(status='running',closed_rtl_to_isa=False,scope='actual imported RTL/native RAM -> register-shaped pipeline -> cycle LeanSpec -> transaction ISA, including physical acceptance/retirement',modules={})
- def save():(out/'result.json').write_text(json.dumps(result,indent=2)+'\n')
+ def save():(out/'result.json').write_text(json.dumps(result,indent=2)+'\n',encoding="utf-8")
  def run(cmd,name,limit=300):
   print(name,flush=True);start=time.monotonic();log=out/(name+'.log')
-  with log.open('w') as f:p=subprocess.run(list(map(str,cmd)),cwd=REPO,env=env,stdout=f,stderr=subprocess.STDOUT,timeout=limit)
-  content=log.read_text()
+  with log.open('w',encoding="utf-8") as f:p=subprocess.run(list(map(str,cmd)),cwd=REPO,env=env,stdout=f,stderr=subprocess.STDOUT,timeout=limit)
+  content=log.read_text(encoding="utf-8")
   if p.returncode or re.search(r'\berror:|\bsorryAx\b|declaration uses .sorry.',content):raise RuntimeError(f'failed {name}: {log}')
   return dict(seconds=round(time.monotonic()-start,3),log=str(log.relative_to(ROOT)))
  save()
@@ -38,8 +38,8 @@ def main():
   run([sys.executable,ROOT/'scripts/build_rtl.py'],'render')
   if original!=(ROOT/'rtl/cpu.sv').read_bytes():raise RuntimeError('RTL generator differs from frozen CPU')
   run(['yosys','-Q','-T','-s',ROOT/'evidence/native.ys'],'yosys')
-  importer=NativeMemoryImporter(json.loads((ROOT/'evidence/native.rtlil.json').read_text()),'case_cpu_memory')
-  if importer.build()!=(ROOT/'lean/NativeImported.lean').read_text():raise RuntimeError('fresh native import differs from frozen AST')
+  importer=NativeMemoryImporter(json.loads((ROOT/'evidence/native.rtlil.json').read_text(encoding="utf-8")),'case_cpu_memory')
+  if importer.build()!=(ROOT/'lean/NativeImported.lean').read_text(encoding="utf-8"):raise RuntimeError('fresh native import differs from frozen AST')
   result['source_binding']=dict(status='exact_text_match',rtl_sha256=sha(ROOT/'rtl/cpu.sv'),ast_sha256=sha(ROOT/'lean/NativeImported.lean'),memories=importer.metadata)
   run([sys.executable,ROOT/'scripts/check_import.py'],'import-boundary')
   frozen={n:(ROOT/f'lean/{n}.lean').read_bytes() for n in ['MemoryCircuit','MemoryShallow']}
@@ -58,7 +58,7 @@ def main():
   for name in MODULES:
    if name=='MemoryShallow' and args.reuse_shallow:
     cert=ROOT/'evidence/shallow-latest.json'
-    manifest=json.loads((cert if cert.exists() else ROOT/'evidence/latest.json').read_text())
+    manifest=json.loads((cert if cert.exists() else ROOT/'evidence/latest.json').read_text(encoding="utf-8"))
     if cert.exists():
      if manifest['status']!='checked':raise RuntimeError('shallow certificate not checked')
      if manifest['object_sha256']!=sha(ROOT/'lean/MemoryShallow.olean'):raise RuntimeError('shallow object hash differs from certificate')
@@ -72,7 +72,7 @@ def main():
    result['modules'][name]=dict(rec,source_sha256=sha(src));save()
   result.update(status='full_refinement_proved',closed_rtl_to_isa=True,shallow_cache_reused=args.reuse_shallow,
     lean_version=subprocess.check_output(['lean','--version'],text=True).strip())
-  save();(ROOT/'evidence/replay-latest.json').write_text(json.dumps(result,indent=2)+'\n')
+  save();(ROOT/'evidence/replay-latest.json').write_text(json.dumps(result,indent=2)+'\n',encoding="utf-8")
   shutil.copyfile(out/'MemAudit.log',ROOT/'evidence/Audit.log')
   for name in MODULES:shutil.copyfile(objects/(name+'.olean'),ROOT/'lean'/(name+'.olean'))
   print('Complete actual RTL -> cycle -> transaction ISA proof replayed.',flush=True)
